@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { 
   LayoutDashboard, 
   ShieldAlert, 
@@ -20,8 +20,15 @@ import {
   BookOpen,
   Database,
   Copy,
-  Check
+  Check,
+  Bot,
+  History,
+  Trash2
 } from 'lucide-react';
+import { McpIntegrationModal } from './McpIntegrationModal';
+import { DashboardView } from './DashboardView';
+import { ScamVaultView } from './ScamVaultView';
+import { AdvisorView } from './AdvisorView';
 
 interface AnalysisResult {
   verdict: 'SCAM' | 'SUSPICIOUS' | 'LEGITIMATE';
@@ -32,6 +39,7 @@ interface AnalysisResult {
   redFlags: string[];
   recommendation: string;
   analyzedText: string;
+  timestamp?: string;
 }
 
 interface QASource {
@@ -43,7 +51,7 @@ interface QASource {
 
 const ScamShieldAnalyzer = () => {
   // Navigation State
-  const [currentNav, setCurrentNav] = useState<'dashboard' | 'analyze' | 'document-qa' | 'vault' | 'advisor'>('document-qa');
+  const [currentNav, setCurrentNav] = useState<'dashboard' | 'analyze' | 'document-qa' | 'vault' | 'advisor'>('dashboard');
 
   // Analyze Message Tab State
   const [activeTab, setActiveTab] = useState<'paste' | 'upload'>('paste');
@@ -75,6 +83,40 @@ const ScamShieldAnalyzer = () => {
     analyzedText: 'URGENT: Your account has been locked. Click here to verify: http://amazon-security-update-2024.xyz/login'
   });
 
+  // History state saved in localStorage
+  const [scanHistory, setScanHistory] = useState<AnalysisResult[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('ai_scam_shield_history');
+      if (saved) {
+        setScanHistory(JSON.parse(saved));
+      }
+    } catch {
+      // ignore storage access errors
+    }
+  }, []);
+
+  const saveToHistory = (item: AnalysisResult) => {
+    try {
+      const newItem = { ...item, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+      setScanHistory((prev) => {
+        const updated = [newItem, ...prev.filter(h => h.analyzedText !== item.analyzedText)].slice(0, 15);
+        localStorage.setItem('ai_scam_shield_history', JSON.stringify(updated));
+        return updated;
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const clearHistory = () => {
+    setScanHistory([]);
+    try {
+      localStorage.removeItem('ai_scam_shield_history');
+    } catch {}
+  };
+
   // Document Q&A State
   const [qaQuestion, setQaQuestion] = useState('');
   const [qaLoading, setQaLoading] = useState(false);
@@ -83,6 +125,9 @@ const ScamShieldAnalyzer = () => {
   const [qaSources, setQaSources] = useState<QASource[]>([]);
   const [lastAskedQuestion, setLastAskedQuestion] = useState('');
   const [copied, setCopied] = useState(false);
+
+  // MCP Integration Modal State
+  const [isMcpModalOpen, setIsMcpModalOpen] = useState(false);
 
   // Try questions list matching design
   const sampleQuestions = [
@@ -241,6 +286,7 @@ const ScamShieldAnalyzer = () => {
         setIsTextModified(false);
         const parsed = parseBackendAnalysis(data.analysis, extractedText);
         setResult(parsed);
+        saveToHistory(parsed);
       } else {
         throw new Error(data.error || 'Analysis failed');
       }
@@ -296,8 +342,11 @@ const ScamShieldAnalyzer = () => {
       if (data.success && data.analysis) {
         const parsed = parseBackendAnalysis(data.analysis, textToAnalyze);
         setResult(parsed);
+        saveToHistory(parsed);
       } else {
-        setResult(parseBackendAnalysis(data.analysis || 'Verdict: SUSPICIOUS\nReasoning: Analysis processed.', textToAnalyze));
+        const parsed = parseBackendAnalysis(data.analysis || 'Verdict: SUSPICIOUS\nReasoning: Analysis processed.', textToAnalyze);
+        setResult(parsed);
+        saveToHistory(parsed);
       }
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Analysis failed';
@@ -331,8 +380,13 @@ const ScamShieldAnalyzer = () => {
     }
   };
 
-  const handleAnalyze = async () => {
-    if (!inputValue.trim()) return;
+  const handleAnalyze = async (textOverride?: string | React.MouseEvent) => {
+    const textToAnalyze = (typeof textOverride === 'string' ? textOverride : inputValue).trim();
+    if (!textToAnalyze) return;
+
+    if (typeof textOverride === 'string') {
+      setInputValue(textOverride);
+    }
 
     setLoading(true);
     setError(null);
@@ -343,7 +397,7 @@ const ScamShieldAnalyzer = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: inputValue.trim() }),
+        body: JSON.stringify({ message: textToAnalyze }),
       });
 
       if (!response.ok) {
@@ -353,16 +407,19 @@ const ScamShieldAnalyzer = () => {
       const data = await response.json();
 
       if (data.success && data.analysis) {
-        const parsed = parseBackendAnalysis(data.analysis, inputValue);
+        const parsed = parseBackendAnalysis(data.analysis, textToAnalyze);
         setResult(parsed);
+        saveToHistory(parsed);
       } else {
-        setResult(parseBackendAnalysis(data.analysis || 'Verdict: SUSPICIOUS\nReasoning: Analysis processed.', inputValue));
+        const parsed = parseBackendAnalysis(data.analysis || 'Verdict: SUSPICIOUS\nReasoning: Analysis processed.', textToAnalyze);
+        setResult(parsed);
+        saveToHistory(parsed);
       }
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Analysis failed';
       console.warn('Backend API connection note:', errMsg);
       
-      const text = inputValue.toLowerCase();
+      const text = textToAnalyze.toLowerCase();
       const isHighRisk = /urgent|locked|verify|password|ssn|bank|gift card|otp|telegram|crypto|claim/i.test(text);
       const isLegit = /meeting|thanks|hello|see you|dinner|project|call|schedule/i.test(text) && !isHighRisk;
 
@@ -383,7 +440,7 @@ const ScamShieldAnalyzer = () => {
           ? ['Urgent call-to-action detected', 'Requests sensitive action or verification', 'Suspicious message intent']
           : (isLegit ? ['No suspicious links found', 'Normal conversational tone'] : ['Unverified sender info']),
         recommendation: isHighRisk ? 'Do not click links or share credentials.' : 'Safe to read.',
-        analyzedText: inputValue
+        analyzedText: textToAnalyze
       });
     } finally {
       setLoading(false);
@@ -519,6 +576,27 @@ const ScamShieldAnalyzer = () => {
           })}
         </nav>
 
+        {/* MCP Connect Sidebar Card */}
+        <div className="px-4 pb-4">
+          <button
+            onClick={() => setIsMcpModalOpen(true)}
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-[#F3F4FD] hover:bg-[#E8EAFD] border border-[#2E347E]/15 text-[#2E347E] transition-all cursor-pointer group"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#2E347E] text-white flex items-center justify-center shadow-xs">
+                <Bot size={16} />
+              </div>
+              <div className="text-left">
+                <p className="text-xs font-bold leading-tight">MCP Server</p>
+                <p className="text-[10px] text-[#575C6B]">Cursor & Claude</p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-[#2E347E]/20 text-[#2E347E]">
+              Add
+            </span>
+          </button>
+        </div>
+
         <div className="p-6 mt-auto border-t border-[#E6E8EF]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#15171E] flex items-center justify-center text-white font-bold text-sm shadow-xs">
@@ -534,6 +612,28 @@ const ScamShieldAnalyzer = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 ml-64 p-8 md:p-12 max-w-5xl mx-auto">
+
+        {/* Top Header Bar with Add to Claude / Cursor (MCP) button */}
+        <div className="flex items-center justify-between pb-6 mb-8 border-b border-[#E6E8EF]">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2] flex items-center gap-1.5 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-[#1E7E34] animate-pulse"></span>
+              Protection Active
+            </span>
+            <span className="text-xs text-[#575C6B] hidden sm:inline">• RAG Vector Guard Enabled</span>
+          </div>
+
+          <button
+            onClick={() => setIsMcpModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#F3F4FD] text-[#2E347E] border border-[#2E347E]/20 hover:border-[#2E347E] shadow-xs hover:shadow-sm transition-all cursor-pointer active:scale-95 group"
+          >
+            <Bot size={16} className="text-[#2E347E] group-hover:scale-110 transition-transform" />
+            <span>Add to Claude / Cursor (MCP)</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-[#2E347E] text-white">
+              MCP
+            </span>
+          </button>
+        </div>
 
         {/* 1. DOCUMENT Q&A VIEW */}
         {currentNav === 'document-qa' && (
@@ -786,7 +886,7 @@ const ScamShieldAnalyzer = () => {
                     )}
                     <div className="mt-6 flex justify-end">
                       <button 
-                        onClick={handleAnalyze}
+                        onClick={() => handleAnalyze()}
                         disabled={loading || !inputValue.trim()}
                         className="bg-[#2E347E] hover:bg-[#262B64] disabled:opacity-50 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
                       >
@@ -1079,48 +1179,109 @@ const ScamShieldAnalyzer = () => {
                       Analyzed for threat markers, URL reputations, and phishing heuristics.
                     </div>
                   </section>
+
+                  {/* Scan History Section */}
+                  {scanHistory.length > 0 && (
+                    <section className="bg-white rounded-3xl border border-[#E6E8EF] shadow-sm p-8 mb-8">
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3 text-[#2E347E]">
+                          <History size={20} />
+                          <h3 className="text-xl font-bold">Recent Scans</h3>
+                        </div>
+                        <button
+                          onClick={clearHistory}
+                          className="flex items-center gap-1.5 text-xs text-[#8B181C] hover:text-red-700 font-medium cursor-pointer"
+                        >
+                          <Trash2 size={14} /> Clear History
+                        </button>
+                      </div>
+
+                      <div className="divide-y divide-[#E6E8EF]">
+                        {scanHistory.map((item, idx) => {
+                          const itemStyles = getVerdictStyles(item.verdict);
+                          return (
+                            <div 
+                              key={idx} 
+                              onClick={() => setResult(item)}
+                              className="py-3.5 flex items-center justify-between hover:bg-[#F8F9FC] px-3 -mx-3 rounded-xl transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-3 overflow-hidden mr-4">
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${itemStyles.bg} ${itemStyles.text} uppercase tracking-wider shrink-0`}>
+                                  {item.verdict}
+                                </span>
+                                <p className="text-xs text-[#15171E] font-medium truncate">
+                                  {item.analyzedText}
+                                </p>
+                              </div>
+                              <span className="text-[11px] text-[#575C6B] whitespace-nowrap shrink-0">
+                                {item.timestamp || 'Recent'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
                 </>
               );
             })()}
           </div>
         )}
 
-        {/* 3. DASHBOARD / VAULT / ADVISOR PLACEHOLDERS */}
-        {(currentNav === 'dashboard' || currentNav === 'vault' || currentNav === 'advisor') && (
-          <div className="animate-in fade-in duration-300 text-center py-16">
-            <div className="w-16 h-16 rounded-3xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center mx-auto mb-5 shadow-xs">
-              {currentNav === 'dashboard' && <LayoutDashboard size={32} />}
-              {currentNav === 'vault' && <Lock size={32} />}
-              {currentNav === 'advisor' && <Lightbulb size={32} />}
-            </div>
-            <h2 className="text-3xl font-extrabold text-[#2E347E] capitalize mb-2">
-              {currentNav === 'dashboard' ? 'Security Dashboard' : currentNav === 'vault' ? 'Scam Vault' : 'AI Security Advisor'}
-            </h2>
-            <p className="text-sm text-[#575C6B] max-w-md mx-auto mb-8">
-              {currentNav === 'dashboard'
-                ? 'View your active protection stats, recent scans, and community alerts.'
-                : currentNav === 'vault'
-                ? 'Encrypted repository of verified scam reports, suspicious numbers, and phishing domains.'
-                : 'Interactive AI companion for personal cybersecurity advice and risk assessment.'}
-            </p>
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setCurrentNav('document-qa')}
-                className="bg-[#2E347E] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#262B64] transition-all cursor-pointer flex items-center gap-2"
-              >
-                <BookOpen size={16} /> Open Document Q&A
-              </button>
-              <button
-                onClick={() => setCurrentNav('analyze')}
-                className="bg-white border border-[#E6E8EF] text-[#2E347E] px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#F8F9FC] transition-all cursor-pointer flex items-center gap-2"
-              >
-                <ShieldAlert size={16} /> Analyze Message
-              </button>
-            </div>
-          </div>
+        {/* 3. DASHBOARD VIEW */}
+        {currentNav === 'dashboard' && (
+          <DashboardView
+            scanHistory={scanHistory}
+            onAnalyzeMessage={(text) => {
+              setInputValue(text);
+              setCurrentNav('analyze');
+              handleAnalyze(text);
+            }}
+            onOpenDocumentQA={(question) => {
+              setCurrentNav('document-qa');
+              if (question) {
+                setQaQuestion(question);
+                handleAskQA(question);
+              }
+            }}
+            onOpenMcpModal={() => setIsMcpModalOpen(true)}
+            onSelectResult={(item) => {
+              setResult(item);
+              setCurrentNav('analyze');
+            }}
+            onNavigate={(tab) => setCurrentNav(tab)}
+          />
+        )}
+
+        {/* 4. SCAM VAULT VIEW */}
+        {currentNav === 'vault' && (
+          <ScamVaultView
+            onAnalyzeSample={(sampleText) => {
+              setInputValue(sampleText);
+              setCurrentNav('analyze');
+              handleAnalyze(sampleText);
+            }}
+          />
+        )}
+
+        {/* 5. AI ADVISOR VIEW */}
+        {currentNav === 'advisor' && (
+          <AdvisorView
+            onAskQuestion={(question) => {
+              setCurrentNav('document-qa');
+              setQaQuestion(question);
+              handleAskQA(question);
+            }}
+          />
         )}
 
       </main>
+
+      {/* MCP Integration Modal */}
+      <McpIntegrationModal 
+        isOpen={isMcpModalOpen} 
+        onClose={() => setIsMcpModalOpen(false)} 
+      />
     </div>
   );
 };

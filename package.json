@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "web":"pnpm --filter web dev"
+    "web": "pnpm --filter web dev",
+    "server": "cd apps/server && .venv/bin/uvicorn main:app --reload --port 8000",
+    "dev": "pnpm run server & pnpm run web"
   },
   "keywords": [],
   "author": "",

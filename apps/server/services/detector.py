@@ -1,5 +1,7 @@
 import os
+import re
 from typing import List, Dict, Any, Tuple
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 from groq import Groq
 from sentence_transformers import SentenceTransformer
@@ -11,6 +13,53 @@ load_dotenv()
 # Singleton clients
 _groq_client = None
 _embedding_model = None
+
+SUSPICIOUS_TLDS = {
+    ".xyz", ".top", ".buzz", ".click", ".club", ".work", ".gq", ".cf",
+    ".tk", ".ml", ".ga", ".fit", ".icu", ".rest", ".live", ".cam"
+}
+
+
+def extract_and_analyze_urls(text: str) -> List[Dict[str, Any]]:
+    """Extracts URLs and evaluates potential phishing domain characteristics."""
+    url_pattern = r'https?://[^\s<>"]+|www\.[^\s<>"]+'
+    urls = re.findall(url_pattern, text)
+    analyses = []
+
+    for raw_url in set(urls):
+        url_to_parse = raw_url if raw_url.startswith("http") else f"http://{raw_url}"
+        try:
+            parsed = urlparse(url_to_parse)
+            domain = parsed.netloc.lower()
+            is_ip = bool(re.match(r'^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', domain))
+            has_suspicious_tld = any(domain.endswith(tld) for tld in SUSPICIOUS_TLDS)
+            is_shortener = any(short in domain for short in ["bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy"])
+
+            risk = "safe"
+            flags = []
+            if is_ip:
+                risk = "high"
+                flags.append("Direct IP address used instead of domain name")
+            if has_suspicious_tld:
+                risk = "high"
+                flags.append("Domain uses a high-risk / low-trust top-level domain (TLD)")
+            if is_shortener:
+                risk = "medium"
+                flags.append("URL shortener obscures destination link")
+            if "@" in raw_url:
+                risk = "high"
+                flags.append("URL contains '@' sign (credential spoofing tactic)")
+
+            analyses.append({
+                "url": raw_url,
+                "domain": domain,
+                "risk": risk,
+                "flags": flags
+            })
+        except Exception:
+            continue
+
+    return analyses
 
 
 def get_groq_client() -> Groq:
@@ -64,11 +113,21 @@ def search_knowledge(question: str, limit: int = 3) -> List[Tuple[Any, ...]]:
 def generate_answer(question: str) -> str:
     """Analyzes a suspicious message and returns scam-safety advice."""
     results = search_knowledge(question)
+    url_findings = extract_and_analyze_urls(question)
+
+    url_context = ""
+    if url_findings:
+        url_context = "\nExtracted URL Analysis:\n" + "\n".join(
+            f"- {item['url']} (Risk: {item['risk']}): {', '.join(item['flags']) if item['flags'] else 'No immediate blacklist indicator'}"
+            for item in url_findings
+        )
 
     # Combine retrieved chunks
     context = "\n\n".join(
         row[2] for row in results
     )
+    if url_context:
+        context += f"\n{url_context}"
 
     client = get_groq_client()
     model_name = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
@@ -108,7 +167,7 @@ Analyze this message and give a clear scam-safety answer."""
         temperature=0.2
     )
 
-    return response.choices[0].message.content
+    return response.choices[0].message.content or ""
 
 
 def answer_document_qa(question: str, limit: int = 3) -> Dict[str, Any]:
