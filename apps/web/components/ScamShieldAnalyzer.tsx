@@ -23,7 +23,10 @@ import {
   Check,
   Bot,
   History,
-  Trash2
+  Trash2,
+  Share2,
+  MessageCircle,
+  Globe
 } from 'lucide-react';
 import { McpIntegrationModal } from './McpIntegrationModal';
 import { DashboardView } from './DashboardView';
@@ -85,6 +88,43 @@ const ScamShieldAnalyzer = () => {
 
   // History state saved in localStorage
   const [scanHistory, setScanHistory] = useState<AnalysisResult[]>([]);
+
+  // Language & Share state
+  const [analysisLang, setAnalysisLang] = useState<'en' | 'hi'>('en');
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const getWhatsAppShareText = (item: AnalysisResult, lang: 'en' | 'hi') => {
+    if (lang === 'hi') {
+      const verdictHi = item.verdict === 'SCAM' ? '🚨 बड़ा धोखा (SCAM ALERT)' : (item.verdict === 'SUSPICIOUS' ? '⚠️ संदिग्ध संदेश (SUSPICIOUS)' : '✅ सुरक्षित संदेश (LEGITIMATE)');
+      return `${verdictHi}\n*AI Scam Shield सुरक्षा चेतावनी*\n\n` +
+        `• *जोखिम स्कोर:* ${item.riskScore}/100\n` +
+        `• *श्रेणी:* ${item.category}\n` +
+        `• *कारण:* ${item.reasoning}\n\n` +
+        `*⚠️ चेतावनी संकेत (Red Flags):*\n${item.redFlags.map(f => `  - ${f}`).join('\n')}\n\n` +
+        `*🛡️ सुरक्षित कदम:* ${item.recommendation}\n\n` +
+        `*संदेश:* "${item.analyzedText}"\n\n` +
+        `सावधान रहें! कभी भी अनजान लिंक पर क्लिक न करें और न ही UPI PIN शेयर करें।`;
+    }
+    return `🚨 *AI SCAM SHIELD ALERT* 🚨\n\n` +
+      `*Verdict:* ${item.verdict} (Risk: ${item.riskScore}/100)\n` +
+      `*Category:* ${item.category}\n` +
+      `*Analysis:* ${item.reasoning}\n\n` +
+      `*⚠️ Red Flags Detected:*\n${item.redFlags.map(f => `  - ${f}`).join('\n')}\n\n` +
+      `*🛡️ Recommended Action:* ${item.recommendation}\n\n` +
+      `*Message:* "${item.analyzedText}"\n\n` +
+      `Stay safe! Never enter UPI PIN to receive money or click unverified links.`;
+  };
+
+  const handleCopyShare = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(getWhatsAppShareText(result, analysisLang));
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
 
   useEffect(() => {
     try {
@@ -881,6 +921,30 @@ const ScamShieldAnalyzer = () => {
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                     />
+                    
+                    {/* Quick Example Chips */}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold text-[#8C92A4] uppercase tracking-wider">Try Sample:</span>
+                      {[
+                        { label: '⚡ Electricity Cut', text: 'Dear consumer, your electricity will be disconnected tonight at 9:30 PM. Immediately call officer at 9811223344 or pay at http://bses-bill-portal.xyz' },
+                        { label: '🏦 SBI KYC Blocked', text: 'Dear Customer, your SBI account will be blocked today due to pending PAN KYC. Click http://sbi-kyc-verify-portal.online to update.' },
+                        { label: '💰 UPI Cashback Reward', text: 'Congratulations! You won Rs 2,999 cashback in PhonePe Diwali scratch card. Click to claim into bank account: http://phonepe-rewards.top' },
+                        { label: '👮 CBI Digital Arrest', text: 'This is DCP Cyber Crime. 16 grams of narcotics found linked to your Aadhaar. Stay on video call under digital arrest.' },
+                      ].map((chip, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setInputValue(chip.text);
+                            handleAnalyze(chip.text);
+                          }}
+                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F3F4FD] hover:bg-[#2E347E] hover:text-white text-[#2E347E] border border-[#E6E8EF] transition-all cursor-pointer"
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+
                     {error && (
                       <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>
                     )}
@@ -1100,9 +1164,78 @@ const ScamShieldAnalyzer = () => {
             {result && (() => {
               const styles = getVerdictStyles(result.verdict);
               const VerdictIcon = styles.Icon;
-    
+              
+              const titleText = analysisLang === 'hi' 
+                ? (result.verdict === 'SCAM' ? 'खतरनाक धोखाधड़ी (SCAM)' : (result.verdict === 'SUSPICIOUS' ? 'संदिग्ध संदेश (SUSPICIOUS)' : 'सुरक्षित संदेश (LEGITIMATE)'))
+                : styles.title;
+
               return (
                 <>
+                  {/* Results Action & Language Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-[#E6E8EF] shadow-xs">
+                    {/* Language Switcher */}
+                    <div className="flex items-center gap-2">
+                      <Globe size={16} className="text-[#2E347E]" />
+                      <span className="text-xs font-bold text-[#575C6B]">Language / भाषा:</span>
+                      <div className="flex items-center gap-1 bg-[#F8F9FC] p-1 rounded-xl border border-[#E6E8EF]">
+                        <button
+                          type="button"
+                          onClick={() => setAnalysisLang('en')}
+                          className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                            analysisLang === 'en'
+                              ? 'bg-[#2E347E] text-white shadow-xs'
+                              : 'text-[#575C6B] hover:text-[#15171E]'
+                          }`}
+                        >
+                          English
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAnalysisLang('hi')}
+                          className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                            analysisLang === 'hi'
+                              ? 'bg-[#2E347E] text-white shadow-xs'
+                              : 'text-[#575C6B] hover:text-[#15171E]'
+                          }`}
+                        >
+                          हिंदी (Hindi)
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Share Action Buttons */}
+                    <div className="flex items-center gap-2.5">
+                      <a
+                        href={`https://api.whatsapp.com/send?text=${encodeURIComponent(getWhatsAppShareText(result, analysisLang))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                        title="Share warning alert to family/friends on WhatsApp"
+                      >
+                        <MessageCircle size={15} />
+                        Share on WhatsApp
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyShare}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#F8F9FC] text-[#2E347E] border border-[#E6E8EF] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                        title="Copy formatted alert summary"
+                      >
+                        {copiedShare ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                        {copiedShare ? 'Copied to Clipboard!' : 'Copy Alert'}
+                      </button>
+
+                      <a
+                        href="tel:1930"
+                        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] text-xs font-bold border border-[#FECDD3] transition-all"
+                        title="Call National Cyber Crime Helpline 1930"
+                      >
+                        📞 1930 Helpline
+                      </a>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-3 gap-8 mb-8">
                     {/* Status Card */}
                     <section className={`col-span-2 ${styles.bg} rounded-3xl p-8 border ${styles.border} flex flex-col transition-all duration-300`}>
@@ -1112,12 +1245,14 @@ const ScamShieldAnalyzer = () => {
                             <VerdictIcon size={24} />
                           </div>
                           <div>
-                            <h3 className={`text-3xl font-bold ${styles.text}`}>{styles.title}</h3>
+                            <h3 className={`text-3xl font-bold ${styles.text}`}>{titleText}</h3>
                             <p className={`${styles.text}/80 text-sm mt-0.5`}>{result.recommendation}</p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>Risk Score</p>
+                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
+                            {analysisLang === 'hi' ? 'जोखिम स्कोर (Risk)' : 'Risk Score'}
+                          </p>
                           <div className="flex items-baseline gap-1">
                             <span className={`text-4xl font-black ${styles.text}`}>{result.riskScore}</span>
                             <span className={`${styles.text}/60 font-bold`}>/100</span>
@@ -1134,11 +1269,15 @@ const ScamShieldAnalyzer = () => {
 
                       <div className={`grid grid-cols-2 pt-6 border-t ${styles.text}/10 mt-auto`}>
                         <div>
-                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>Scam Category</p>
+                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
+                            {analysisLang === 'hi' ? 'धोखाधड़ी श्रेणी (Category)' : 'Scam Category'}
+                          </p>
                           <p className={`font-bold ${styles.text}`}>{result.category}</p>
                         </div>
                         <div>
-                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>Confidence</p>
+                          <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
+                            {analysisLang === 'hi' ? 'सटीकता (Confidence)' : 'Confidence'}
+                          </p>
                           <p className={`font-bold ${styles.text}`}>{result.confidence}</p>
                         </div>
                       </div>

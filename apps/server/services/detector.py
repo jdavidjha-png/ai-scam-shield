@@ -3,8 +3,6 @@ import re
 from typing import List, Dict, Any, Tuple
 from urllib.parse import urlparse
 from dotenv import load_dotenv
-from groq import Groq
-from sentence_transformers import SentenceTransformer
 
 from .db import get_db_connection
 
@@ -62,19 +60,21 @@ def extract_and_analyze_urls(text: str) -> List[Dict[str, Any]]:
     return analyses
 
 
-def get_groq_client() -> Groq:
+def get_groq_client():
     """Returns a singleton instance of the Groq client."""
     global _groq_client
     if _groq_client is None:
+        from groq import Groq
         api_key = os.getenv("GROQ_API_KEY")
         _groq_client = Groq(api_key=api_key)
     return _groq_client
 
 
-def get_embedding_model() -> SentenceTransformer:
+def get_embedding_model():
     """Returns a singleton instance of the SentenceTransformer model."""
     global _embedding_model
     if _embedding_model is None:
+        from sentence_transformers import SentenceTransformer
         _embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
     return _embedding_model
 

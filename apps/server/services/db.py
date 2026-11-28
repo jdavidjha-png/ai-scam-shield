@@ -28,11 +28,22 @@ def get_db_connection():
 
     try:
         if _conn is None or _conn.closed:
-            _conn = psycopg.connect(**conn_kwargs)
+            try:
+                _conn = psycopg.connect(**conn_kwargs)
+            except Exception:
+                # Fallback to local Unix domain socket on macOS
+                fallback_kwargs = dict(conn_kwargs)
+                fallback_kwargs["host"] = "/tmp"
+                _conn = psycopg.connect(**fallback_kwargs)
             register_vector(_conn)
     except Exception:
         # Retry reconnecting once on failure
-        _conn = psycopg.connect(**conn_kwargs)
+        try:
+            _conn = psycopg.connect(**conn_kwargs)
+        except Exception:
+            fallback_kwargs = dict(conn_kwargs)
+            fallback_kwargs["host"] = "/tmp"
+            _conn = psycopg.connect(**fallback_kwargs)
         register_vector(_conn)
 
     return _conn
