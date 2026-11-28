@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { 
   LayoutDashboard, 
   ShieldAlert, 
@@ -24,7 +24,6 @@ import {
   Bot,
   History,
   Trash2,
-  Share2,
   MessageCircle,
   Globe
 } from 'lucide-react';
@@ -87,7 +86,15 @@ const ScamShieldAnalyzer = () => {
   });
 
   // History state saved in localStorage
-  const [scanHistory, setScanHistory] = useState<AnalysisResult[]>([]);
+  const [scanHistory, setScanHistory] = useState<AnalysisResult[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = localStorage.getItem('ai_scam_shield_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Language & Share state
   const [analysisLang, setAnalysisLang] = useState<'en' | 'hi'>('en');
@@ -125,17 +132,6 @@ const ScamShieldAnalyzer = () => {
       // fallback
     }
   };
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('ai_scam_shield_history');
-      if (saved) {
-        setScanHistory(JSON.parse(saved));
-      }
-    } catch {
-      // ignore storage access errors
-    }
-  }, []);
 
   const saveToHistory = (item: AnalysisResult) => {
     try {
@@ -196,9 +192,9 @@ const ScamShieldAnalyzer = () => {
     }
 
     let riskScore = 65;
-    if (verdict === 'SCAM') riskScore = Math.floor(Math.random() * 15) + 85;
-    else if (verdict === 'LEGITIMATE') riskScore = Math.floor(Math.random() * 15) + 5;
-    else riskScore = Math.floor(Math.random() * 20) + 55;
+    if (verdict === 'SCAM') riskScore = 92;
+    else if (verdict === 'LEGITIMATE') riskScore = 12;
+    else riskScore = 60;
 
     const confMatch = rawText.match(/Confidence:\s*\[?(\d+%?)\]?/i);
     const confidence = confMatch ? confMatch[1] : '88%';

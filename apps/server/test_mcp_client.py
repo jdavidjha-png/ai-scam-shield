@@ -77,7 +77,7 @@ async def run_tests():
                     arguments={"query": query, "limit": 2},
                 )
                 text_content = "".join(
-                    c.text for c in search_res.content if hasattr(c, "text")
+                    getattr(c, "text", "") for c in search_res.content
                 )
                 if search_res.is_error:
                     print(f"{RED}✗ Tool returned error:{RESET} {text_content}")
@@ -100,7 +100,7 @@ async def run_tests():
                     arguments={"message": scam_msg},
                 )
                 check_text = "".join(
-                    c.text for c in check_res.content if hasattr(c, "text")
+                    getattr(c, "text", "") for c in check_res.content
                 )
                 if check_res.is_error or "Error analyzing message" in check_text:
                     print(f"{RED}✗ Error or failure:{RESET} {check_text}")
@@ -122,7 +122,7 @@ async def run_tests():
                     arguments={"question": question, "limit": 2},
                 )
                 qa_text = "".join(
-                    c.text for c in qa_res.content if hasattr(c, "text")
+                    getattr(c, "text", "") for c in qa_res.content
                 )
                 if qa_res.is_error or "Error generating answer" in qa_text:
                     print(f"{RED}✗ Error or failure:{RESET} {qa_text}")

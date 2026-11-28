@@ -5,7 +5,6 @@ import {
   Check, 
   Terminal, 
   Bot, 
-  ExternalLink, 
   Cpu, 
   ShieldCheck, 
   Sparkles,
@@ -157,7 +156,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
                 </li>
                 <li>Navigate to <strong>Features</strong> → <strong>MCP Servers</strong>.</li>
                 <li>
-                  Click <strong>+ Add New MCP Server</strong>, or add to your workspace's <code className="px-1.5 py-0.5 rounded bg-white border border-[#E0E2EC] text-[#2E347E] font-mono text-[11px]">.cursor/mcp.json</code>:
+                  Click <strong>+ Add New MCP Server</strong>, or add to your workspace&apos;s <code className="px-1.5 py-0.5 rounded bg-white border border-[#E0E2EC] text-[#2E347E] font-mono text-[11px]">.cursor/mcp.json</code>:
                 </li>
               </ol>
             )}

@@ -2,13 +2,8 @@ import React, { useState } from 'react';
 import { 
   Lock, 
   Search, 
-  ShieldAlert, 
-  AlertTriangle, 
   ArrowRight, 
-  Zap, 
-  CheckCircle2, 
-  Filter,
-  ExternalLink
+  Zap
 } from 'lucide-react';
 
 interface ScamVaultViewProps {
@@ -174,7 +169,7 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
                   Sample Message / Script:
                 </p>
                 <p className="font-mono text-xs text-[#15171E] leading-relaxed break-words">
-                  "{item.sampleText}"
+                  &ldquo;{item.sampleText}&rdquo;
                 </p>
               </div>
 

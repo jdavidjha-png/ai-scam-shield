@@ -6,16 +6,13 @@ import {
   Bot, 
   Sparkles, 
   Zap, 
-  Search, 
   ArrowRight, 
   PhoneCall, 
   AlertTriangle, 
   TrendingUp, 
-  Activity, 
   ExternalLink,
   History,
   CheckCircle2,
-  Lock,
   ArrowUpRight
 } from 'lucide-react';
 
@@ -180,7 +177,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <TrendingUp size={12} className="mr-0.5" /> +18%
               </span>
             </div>
-            <p className="text-[11px] text-[#575C6B] mt-1">Total messages & alerts scanned</p>
+            <p className="text-[11px] text-[#575C6B] mt-1">{safeCount} safe, {threatsDetected} threats detected</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shrink-0">
             <ShieldCheck size={24} />
@@ -218,7 +215,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 RAG DB
               </span>
             </div>
-            <p className="text-[11px] text-[#575C6B] mt-1">Curated security lessons & laws</p>
+            <button
+              onClick={() => onOpenDocumentQA()}
+              className="text-[11px] text-[#2E347E] hover:underline font-bold mt-1 inline-flex items-center gap-1 cursor-pointer"
+            >
+              Ask Scam Guard Q&A →
+            </button>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shrink-0">
             <Database size={24} />

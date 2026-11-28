@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Lightbulb, 
-  ShieldCheck, 
   AlertOctagon, 
   CheckCircle2, 
-  HelpCircle, 
   ArrowRight, 
   BookOpen, 
-  PhoneCall, 
-  Lock, 
   FileCheck2,
   ChevronRight
 } from 'lucide-react';
