@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { 
-  ShieldCheck, 
-  ShieldAlert, 
-  Database, 
-  Bot, 
-  Sparkles, 
-  Zap, 
-  ArrowRight, 
-  PhoneCall, 
-  AlertTriangle, 
-  TrendingUp, 
+import {
+  ShieldCheck,
+  ShieldAlert,
+  Database,
+  Bot,
+  Sparkles,
+  Zap,
+  ArrowRight,
+  PhoneCall,
+  AlertTriangle,
+  TrendingUp,
   ExternalLink,
   History,
   CheckCircle2,
@@ -125,7 +125,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      
+
       {/* 1. Header & Live Protection Status */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -256,7 +256,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="bg-gradient-to-br from-[#2E347E] via-[#242A6B] to-[#171B48] rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
         {/* Subtle background glow */}
         <div className="absolute -right-16 -bottom-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        
+
         <div className="relative z-10 max-w-3xl">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles size={18} className="text-amber-300" />
@@ -310,10 +310,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* 4. Main Two-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
+
         {/* Left Column (8 cols): Trending Scam Radar + Recent Scans */}
         <div className="lg:col-span-8 space-y-8">
-          
+
           {/* Trending Threat Radar */}
           <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E8EF] shadow-xs">
             <div className="flex items-center justify-between mb-6">
@@ -414,13 +414,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     >
                       <div className="flex items-center gap-3.5 mr-4 overflow-hidden">
                         <span
-                          className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider shrink-0 ${
-                            isScam 
-                              ? 'bg-[#FBEEEF] text-[#8B181C]' 
-                              : isLegit 
-                              ? 'bg-[#EBF7EE] text-[#1E7E34]' 
+                          className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider shrink-0 ${isScam
+                            ? 'bg-[#FBEEEF] text-[#8B181C]'
+                            : isLegit
+                              ? 'bg-[#EBF7EE] text-[#1E7E34]'
                               : 'bg-[#FDF7EC] text-[#9C6511]'
-                          }`}
+                            }`}
                         >
                           {item.verdict}
                         </span>

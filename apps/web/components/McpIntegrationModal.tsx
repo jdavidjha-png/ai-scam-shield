@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Copy, 
-  Check, 
-  Terminal, 
-  Bot, 
-  Cpu, 
-  ShieldCheck, 
+import {
+  X,
+  Copy,
+  Check,
+  Terminal,
+  Bot,
+  Cpu,
+  ShieldCheck,
   Sparkles,
   Info
 } from 'lucide-react';
@@ -71,7 +71,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div 
+      <div
         className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#E6E8EF] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -106,33 +106,30 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
         <div className="flex items-center gap-2 px-6 sm:px-8 pt-4 pb-2 border-b border-[#F0F2F6] bg-[#FAFAFC]">
           <button
             onClick={() => setActiveClient('cursor')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeClient === 'cursor'
-                ? 'bg-[#2E347E] text-white shadow-xs'
-                : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'cursor'
+              ? 'bg-[#2E347E] text-white shadow-xs'
+              : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
+              }`}
           >
             <Terminal size={15} />
             Cursor IDE
           </button>
           <button
             onClick={() => setActiveClient('claude')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeClient === 'claude'
-                ? 'bg-[#2E347E] text-white shadow-xs'
-                : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'claude'
+              ? 'bg-[#2E347E] text-white shadow-xs'
+              : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
+              }`}
           >
             <Cpu size={15} />
             Claude Desktop
           </button>
           <button
             onClick={() => setActiveClient('sse')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeClient === 'sse'
-                ? 'bg-[#2E347E] text-white shadow-xs'
-                : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'sse'
+              ? 'bg-[#2E347E] text-white shadow-xs'
+              : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
+              }`}
           >
             <Sparkles size={15} />
             HTTP SSE (Remote)
@@ -141,7 +138,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
 
         {/* Content Body */}
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-[#15171E]">
-          
+
           {/* Instructions Step-by-Step */}
           <div className="bg-[#F8F9FC] border border-[#E6E8EF] rounded-2xl p-4.5 space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#2E347E] flex items-center gap-1.5">
