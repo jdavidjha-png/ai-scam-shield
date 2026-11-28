@@ -13,7 +13,8 @@ export async function POST(req: Request) {
 
     // Try calling Python FastAPI backend first
     try {
-      const fastApiResponse = await fetch('http://localhost:8000/check-scam', {
+      const backendBase = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
+      const fastApiResponse = await fetch(`${backendBase}/check-scam`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),

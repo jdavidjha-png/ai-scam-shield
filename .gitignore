@@ -25,6 +25,10 @@ __pycache__/
 .env.production
 .env.development
 
+# Logs
+*.log
+uvicorn.log
+
 # OS Files
 .DS_Store
 Thumbs.db

@@ -11,9 +11,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Try calling the Python FastAPI RAG backend at port 8000
+    // 1. Try calling the Python FastAPI RAG backend
     try {
-      const fastApiResponse = await fetch('http://127.0.0.1:8000/document-qa', {
+      const backendBase = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
+      const fastApiResponse = await fetch(`${backendBase}/document-qa`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: question.trim(), limit }),
