@@ -13,23 +13,29 @@ export async function POST(req: Request) {
 
     // Try calling Python FastAPI backend first
     try {
-      const backendBase = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
+      const backendBase = (process.env.FASTAPI_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
       const fastApiResponse = await fetch(`${backendBase}/check-scam`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
+        signal: AbortSignal.timeout(6500),
       });
 
       if (fastApiResponse.ok) {
         const data = await fastApiResponse.json();
-        return NextResponse.json(data);
+        if (data?.success && data?.analysis) {
+          return NextResponse.json(data);
+        }
       }
     } catch {
-      console.log('FastAPI backend not running at port 8000, attempting Groq direct API call...');
+      console.log('FastAPI backend unreachable or cold-starting, falling back to Groq direct API...');
     }
 
     // Direct Groq API call fallback using environment key
     const groqKey = process.env.GROQ_API_KEY || '';
+    if (!groqKey) {
+      throw new Error('GROQ_API_KEY is not configured.');
+    }
 
     const prompt = `You are a scam detection expert. Analyze the following message and determine if it's a scam or legitimate.
 

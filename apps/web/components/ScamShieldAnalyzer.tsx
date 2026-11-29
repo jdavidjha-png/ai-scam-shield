@@ -184,35 +184,38 @@ const ScamShieldAnalyzer = () => {
   ] as const;
 
   const parseBackendAnalysis = (rawText: string, originalMessage: string): AnalysisResult => {
+    // Strip markdown bold markers around structured field labels for clean regex extraction
+    const normalized = rawText.replace(/\*\*/g, '');
+
     let verdict: 'SCAM' | 'SUSPICIOUS' | 'LEGITIMATE' = 'SUSPICIOUS';
-    if (/Verdict:\s*\[?(SCAM)\]?/i.test(rawText) || /Verdict:\s*SCAM/i.test(rawText)) {
+    if (/Verdict:\s*\[?(SCAM)\b/i.test(normalized)) {
       verdict = 'SCAM';
-    } else if (/Verdict:\s*\[?(LEGITIMATE)\]?/i.test(rawText) || /Verdict:\s*LEGITIMATE/i.test(rawText)) {
+    } else if (/Verdict:\s*\[?(LEGITIMATE|SAFE)\b/i.test(normalized)) {
       verdict = 'LEGITIMATE';
-    } else if (/Verdict:\s*\[?(SUSPICIOUS)\]?/i.test(rawText) || /Verdict:\s*SUSPICIOUS/i.test(rawText)) {
+    } else if (/Verdict:\s*\[?(SUSPICIOUS)\b/i.test(normalized)) {
       verdict = 'SUSPICIOUS';
     }
 
-    let riskScore = 65;
+    let riskScore = 60;
     if (verdict === 'SCAM') riskScore = 92;
     else if (verdict === 'LEGITIMATE') riskScore = 12;
-    else riskScore = 60;
 
-    const confMatch = rawText.match(/Confidence:\s*\[?(\d+%?)\]?/i);
-    const confidence = confMatch ? confMatch[1] : '88%';
+    const confMatch = normalized.match(/Confidence:\s*\[?(\d+%?)\]?/i);
+    const rawConf = confMatch ? confMatch[1] : '88%';
+    const confidence = rawConf.endsWith('%') ? rawConf : `${rawConf}%`;
 
-    const reasoningMatch = rawText.match(/Reasoning:\s*\[?([\s\S]*?)\]?(?=\s*\d+\.|\s*Red Flags:|$)/i);
-    const reasoning = reasoningMatch 
-      ? reasoningMatch[1].trim() 
+    const reasoningMatch = normalized.match(/Reasoning:\s*\[?([\s\S]*?)\]?(?=\n\s*(?:\d+\.\s*)?Red Flags:|$)/i);
+    const reasoning = reasoningMatch
+      ? reasoningMatch[1].replace(/\]\s*$/, '').trim()
       : 'Analysis completed based on content pattern evaluation.';
 
-    const redFlagsMatch = rawText.match(/Red Flags:\s*\[?([\s\S]*?)\]?(?=\s*\d+\.|\s*Recommendation:|$)/i);
+    const redFlagsMatch = normalized.match(/Red Flags:\s*\[?([\s\S]*?)\]?(?=\n\s*(?:\d+\.\s*)?Recommendation:|$)/i);
     let redFlags: string[] = [];
     if (redFlagsMatch && redFlagsMatch[1]) {
       redFlags = redFlagsMatch[1]
         .split('\n')
-        .map(line => line.replace(/^[-*•\d.]+\s*/, '').trim())
-        .filter(line => line.length > 0);
+        .map(line => line.replace(/^[-*•\d.]+\s*/, '').replace(/^\[|\]$/g, '').trim())
+        .filter(line => line.length > 0 && !/^none$/i.test(line));
     }
     if (redFlags.length === 0) {
       if (verdict === 'LEGITIMATE') {
@@ -222,16 +225,24 @@ const ScamShieldAnalyzer = () => {
       }
     }
 
-    const recMatch = rawText.match(/Recommendation:\s*\[?([\s\S]*?)\]?$/i);
-    const recommendation = recMatch ? recMatch[1].trim() : 'Exercise caution when interacting with unverified messages.';
+    const recMatch = normalized.match(/Recommendation:\s*\[?([\s\S]*?)\]?(?=\n\s*(?:\d+\.\s*)?Extracted Text:|$)/i);
+    const recommendation = recMatch
+      ? recMatch[1].replace(/\]\s*$/, '').trim()
+      : 'Exercise caution when interacting with unverified messages.';
 
     let category = 'Phishing Attempt';
-    if (/bank|account|locked|verify/i.test(originalMessage)) {
+    if (/cbi|police|arrest|aadhaar|customs|narcotics|pmla/i.test(originalMessage)) {
+      category = 'Digital Arrest / Extortion';
+    } else if (/electricity|electric|power|disconnec|meter/i.test(originalMessage)) {
+      category = 'Utility Bill Phishing SMS';
+    } else if (/upi|phonepe|paytm|gpay|cashback|scratch/i.test(originalMessage)) {
+      category = 'UPI / Cashback Fraud';
+    } else if (/bank|kyc|account|locked|verify|sbi/i.test(originalMessage)) {
       category = 'Phishing — Bank Impersonation';
     } else if (/lottery|won|prize|claim/i.test(originalMessage)) {
       category = 'Financial Fraud — Fake Prize';
-    } else if (/job|hiring|salary|work/i.test(originalMessage)) {
-      category = 'Employment Scam';
+    } else if (/job|hiring|salary|work|telegram/i.test(originalMessage)) {
+      category = 'Employment / Task Scam';
     } else if (verdict === 'LEGITIMATE') {
       category = 'Verified Safe Content';
     }
