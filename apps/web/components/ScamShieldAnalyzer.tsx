@@ -25,7 +25,8 @@ import {
   History,
   Trash2,
   MessageCircle,
-  Globe
+  Globe,
+  Menu
 } from 'lucide-react';
 import { McpIntegrationModal } from './McpIntegrationModal';
 import { DashboardView } from './DashboardView';
@@ -162,8 +163,9 @@ const ScamShieldAnalyzer = () => {
   const [lastAskedQuestion, setLastAskedQuestion] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // MCP Integration Modal State
+  // MCP Integration Modal & Mobile Menu State
   const [isMcpModalOpen, setIsMcpModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Try questions list matching design
   const sampleQuestions = [
@@ -583,10 +585,10 @@ const ScamShieldAnalyzer = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FC] font-sans text-[#15171E]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F8F9FC] font-sans text-[#15171E]">
 
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-[#E6E8EF] flex flex-col fixed h-full z-10 select-none">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-64 bg-white border-r border-[#E6E8EF] flex-col fixed h-full z-20 select-none">
         <div className="p-8">
           <h1 className="text-2xl font-bold text-[#2E347E] tracking-tight">Scam Shield</h1>
           <p className="text-[11px] text-[#575C6B] mt-1 uppercase tracking-wider font-bold">Your Digital Sanctuary</p>
@@ -646,11 +648,114 @@ const ScamShieldAnalyzer = () => {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 ml-64 p-8 md:p-12 max-w-5xl mx-auto">
+      {/* Mobile Slide-Over Drawer */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 md:hidden bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl border-r border-[#E6E8EF]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6 flex items-center justify-between border-b border-[#E6E8EF]">
+              <div>
+                <h1 className="text-xl font-bold text-[#2E347E] tracking-tight">Scam Shield</h1>
+                <p className="text-[10px] text-[#575C6B] mt-0.5 uppercase tracking-wider font-bold">Your Digital Sanctuary</p>
+              </div>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-9 h-9 rounded-xl hover:bg-[#F3F4FD] text-[#575C6B] flex items-center justify-center cursor-pointer"
+                aria-label="Close navigation menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-        {/* Top Header Bar with Add to Claude / Cursor (MCP) button */}
-        <div className="flex items-center justify-between pb-6 mb-8 border-b border-[#E6E8EF]">
+            <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+              {navItems.map((item) => {
+                const isActive = currentNav === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setCurrentNav(item.id);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm cursor-pointer ${
+                      isActive
+                        ? 'bg-[#F3F4FD] text-[#2E347E] font-bold shadow-xs'
+                        : 'text-[#575C6B] hover:bg-[#F8F9FC] hover:text-[#15171E] font-medium'
+                    }`}
+                  >
+                    <item.icon size={20} className={isActive ? 'text-[#2E347E]' : 'text-[#575C6B]'} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="p-4 border-t border-[#E6E8EF]">
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsMcpModalOpen(true);
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-2xl bg-[#F3F4FD] border border-[#2E347E]/15 text-[#2E347E] cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#2E347E] text-white flex items-center justify-center">
+                    <Bot size={16} />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs font-bold leading-tight">MCP Server</p>
+                    <p className="text-[10px] text-[#575C6B]">Cursor & Claude</p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#2E347E]/20">
+                  Open
+                </span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0 w-full md:ml-64 px-4 pt-4 pb-24 sm:px-6 md:p-10 lg:p-12 max-w-5xl mx-auto">
+
+        {/* Mobile Sticky Top Header */}
+        <div className="flex md:hidden items-center justify-between gap-2 pb-4 mb-5 border-b border-[#E6E8EF]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="w-9 h-9 rounded-xl bg-white border border-[#E6E8EF] text-[#2E347E] flex items-center justify-center shadow-2xs cursor-pointer shrink-0"
+              aria-label="Open menu"
+            >
+              <Menu size={18} />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base font-extrabold text-[#2E347E] tracking-tight truncate">
+                Scam Shield
+              </h1>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E7E34] animate-pulse shrink-0"></span>
+                <span className="text-[10px] font-bold text-[#1E7E34] truncate">Protection Active</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsMcpModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#2E347E] border border-[#2E347E]/20 shadow-2xs cursor-pointer active:scale-95 shrink-0"
+          >
+            <Bot size={14} className="text-[#2E347E]" />
+            <span>MCP</span>
+          </button>
+        </div>
+
+        {/* Desktop Top Header Bar with Add to Claude / Cursor (MCP) button */}
+        <div className="hidden md:flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-[#E6E8EF]">
           <div className="flex items-center gap-2.5">
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2] flex items-center gap-1.5 shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#1E7E34] animate-pulse"></span>
@@ -746,7 +851,7 @@ const ScamShieldAnalyzer = () => {
                 <p className="mt-2 text-xs font-semibold text-red-600">{qaError}</p>
               )}
 
-              <div className="mt-5 flex items-center justify-between">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[11px] text-[#8C92A4]">
                   💡 Press <kbd className="px-1.5 py-0.5 rounded bg-gray-100 border text-gray-600 font-mono text-[10px]">Enter</kbd> to ask
                 </span>
@@ -754,7 +859,7 @@ const ScamShieldAnalyzer = () => {
                   type="button"
                   onClick={() => handleAskQA()}
                   disabled={qaLoading || !qaQuestion.trim()}
-                  className={`px-7 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-all duration-200 shadow-sm active:scale-95 text-sm ${
+                  className={`w-full sm:w-auto justify-center px-7 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-all duration-200 shadow-sm active:scale-95 text-sm ${
                     qaLoading || !qaQuestion.trim()
                       ? 'bg-[#8488B2]/50 text-white/70 cursor-not-allowed opacity-60'
                       : 'bg-[#2E347E] hover:bg-[#262B64] text-white cursor-pointer hover:shadow-md'
@@ -777,24 +882,24 @@ const ScamShieldAnalyzer = () => {
 
             {/* Loading Indicator */}
             {qaLoading && (
-              <div className="bg-white rounded-3xl p-8 border border-[#E6E8EF] shadow-sm flex items-center justify-center gap-3 text-[#2E347E] animate-in fade-in duration-200 mb-6">
-                <Loader2 size={20} className="animate-spin text-[#2E347E]" />
-                <span className="text-sm font-bold">Retrieving knowledge chunks from database & generating answer...</span>
+              <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-sm flex items-center justify-center gap-3 text-[#2E347E] animate-in fade-in duration-200 mb-6">
+                <Loader2 size={20} className="animate-spin text-[#2E347E] shrink-0" />
+                <span className="text-xs sm:text-sm font-bold">Retrieving knowledge chunks from database & generating answer...</span>
               </div>
             )}
 
-            {/* Answer & Sources Results */}
+              {/* Answer & Sources Results */}
             {!qaLoading && qaAnswer && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-3 duration-300">
                 {/* AI Answer Box */}
-                <section className="bg-white rounded-3xl p-8 border border-[#E6E8EF] shadow-sm">
-                  <div className="flex items-center justify-between mb-5 pb-4 border-b border-[#E6E8EF]">
+                <section className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E6E8EF]">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shrink-0">
                         <Sparkles size={20} />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-[#15171E]">AI Scam Shield Answer</h3>
+                        <h3 className="text-base sm:text-lg font-bold text-[#15171E]">AI Scam Shield Answer</h3>
                         <p className="text-xs text-[#575C6B]">
                           Grounded in retrieved lesson database &bull; Model: Groq / Llama
                         </p>
@@ -824,17 +929,17 @@ const ScamShieldAnalyzer = () => {
                     </div>
                   )}
 
-                  <div className="text-sm leading-relaxed text-[#15171E] whitespace-pre-wrap font-sans">
+                  <div className="text-sm leading-relaxed text-[#15171E] whitespace-pre-wrap font-sans [overflow-wrap:anywhere]">
                     {qaAnswer}
                   </div>
                 </section>
 
                 {/* Retrieved Database Sources */}
                 {qaSources.length > 0 && (
-                  <section className="bg-white rounded-3xl p-8 border border-[#E6E8EF] shadow-sm">
-                    <div className="flex items-center justify-between mb-5">
+                  <section className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                       <div className="flex items-center gap-2.5 text-[#2E347E]">
-                        <Database size={18} />
+                        <Database size={18} className="shrink-0" />
                         <h3 className="text-base font-bold text-[#15171E]">
                           Relevant Knowledge Sources ({qaSources.length})
                         </h3>
@@ -850,20 +955,20 @@ const ScamShieldAnalyzer = () => {
                         return (
                           <div 
                             key={idx}
-                            className="p-5 rounded-2xl bg-[#F8F9FC] border border-[#E6E8EF] hover:border-[#2E347E]/30 transition-all"
+                            className="p-4 sm:p-5 rounded-2xl bg-[#F8F9FC] border border-[#E6E8EF] hover:border-[#2E347E]/30 transition-all"
                           >
-                            <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center gap-2">
-                                <FileText size={15} className="text-[#2E347E]" />
-                                <span className="text-xs font-bold text-[#15171E]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <FileText size={15} className="text-[#2E347E] shrink-0" />
+                                <span className="text-xs font-bold text-[#15171E] truncate">
                                   {source.source_file || `Knowledge Chunk #${source.id || idx + 1}`}
                                 </span>
                               </div>
-                              <span className="text-xs font-bold text-[#2E347E] bg-[#F3F4FD] px-2.5 py-0.5 rounded-full border border-[#E6E8EF]">
+                              <span className="text-[11px] sm:text-xs font-bold text-[#2E347E] bg-[#F3F4FD] px-2.5 py-0.5 rounded-full border border-[#E6E8EF] shrink-0">
                                 Similarity: {source.similarity.toFixed(4)} ({simPercent}%)
                               </span>
                             </div>
-                            <p className="text-xs leading-relaxed text-[#575C6B] italic font-mono bg-white p-3 rounded-lg border border-[#E6E8EF]/60">
+                            <p className="text-xs leading-relaxed text-[#575C6B] italic font-mono bg-white p-3 rounded-lg border border-[#E6E8EF]/60 [overflow-wrap:anywhere]">
                               &ldquo;{source.content}&rdquo;
                             </p>
                           </div>
@@ -880,9 +985,9 @@ const ScamShieldAnalyzer = () => {
         {/* 2. ANALYZE MESSAGE VIEW */}
         {currentNav === 'analyze' && (
           <div className="animate-in fade-in duration-300">
-            <header className="text-center mb-10">
-              <h2 className="text-4xl font-extrabold text-[#2E347E] tracking-tight mb-2">Analyze a Message</h2>
-              <p className="text-sm text-[#575C6B]">Paste text or upload a screenshot to detect scam patterns & threat markers</p>
+            <header className="text-center mb-7 sm:mb-10">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#2E347E] tracking-tight mb-2">Analyze a Message</h2>
+              <p className="text-xs sm:text-sm text-[#575C6B]">Paste text or upload a screenshot to detect scam patterns & threat markers</p>
             </header>
 
             {/* Input Card */}
@@ -890,29 +995,29 @@ const ScamShieldAnalyzer = () => {
               <div className="flex border-b border-[#E6E8EF]">
                 <button 
                   onClick={() => setActiveTab('paste')}
-                  className={`px-8 py-4 text-sm font-bold uppercase tracking-wider transition-all relative cursor-pointer ${
+                  className={`flex-1 sm:flex-none px-4 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all relative cursor-pointer ${
                     activeTab === 'paste' ? 'text-[#2E347E]' : 'text-[#575C6B]'
                   }`}
                 >
                   Paste Message
-                  {activeTab === 'paste' && <div className="absolute bottom-0 left-8 right-8 h-0.5 bg-[#2E347E]" />}
+                  {activeTab === 'paste' && <div className="absolute bottom-0 left-4 right-4 sm:left-8 sm:right-8 h-0.5 bg-[#2E347E]" />}
                 </button>
                 <button 
                   onClick={() => setActiveTab('upload')}
-                  className={`px-8 py-4 text-sm font-bold uppercase tracking-wider transition-all relative cursor-pointer ${
+                  className={`flex-1 sm:flex-none px-4 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all relative cursor-pointer ${
                     activeTab === 'upload' ? 'text-[#2E347E]' : 'text-[#575C6B]'
                   }`}
                 >
                   Upload Screenshot
-                  {activeTab === 'upload' && <div className="absolute bottom-0 left-8 right-8 h-0.5 bg-[#2E347E]" />}
+                  {activeTab === 'upload' && <div className="absolute bottom-0 left-4 right-4 sm:left-8 sm:right-8 h-0.5 bg-[#2E347E]" />}
                 </button>
               </div>
               
-              <div className="p-8">
+              <div className="p-4 sm:p-8">
                 {activeTab === 'paste' ? (
                   <>
                     <textarea 
-                      className="w-full h-40 p-6 rounded-xl border border-[#E6E8EF] bg-[#F8F9FC] focus:outline-none focus:ring-2 focus:ring-[#2E347E]/20 focus:border-[#2E347E] transition-all resize-none font-sans text-sm text-[#15171E]"
+                      className="w-full h-36 sm:h-40 p-4 sm:p-6 rounded-xl border border-[#E6E8EF] bg-[#F8F9FC] focus:outline-none focus:ring-2 focus:ring-[#2E347E]/20 focus:border-[#2E347E] transition-all resize-none font-sans text-sm text-[#15171E]"
                       placeholder="Paste suspicious text or links here..."
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
@@ -944,11 +1049,11 @@ const ScamShieldAnalyzer = () => {
                     {error && (
                       <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>
                     )}
-                    <div className="mt-6 flex justify-end">
+                    <div className="mt-5 sm:mt-6 flex justify-end">
                       <button 
                         onClick={() => handleAnalyze()}
                         disabled={loading || !inputValue.trim()}
-                        className="bg-[#2E347E] hover:bg-[#262B64] disabled:opacity-50 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                        className="w-full sm:w-auto justify-center bg-[#2E347E] hover:bg-[#262B64] disabled:opacity-50 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
                       >
                         {loading ? (
                           <>
@@ -1003,16 +1108,16 @@ const ScamShieldAnalyzer = () => {
                       <div className="space-y-4">
                         {/* Screenshot Preview Card */}
                         <div className="relative rounded-xl border border-[#E6E8EF] bg-[#F8F9FC] overflow-hidden">
-                          <div className="flex items-start gap-4 p-4">
-                            <div className="relative shrink-0 rounded-lg overflow-hidden border border-[#E6E8EF] shadow-sm">
+                          <div className="flex flex-col sm:flex-row items-start gap-4 p-4 pr-12 sm:pr-4">
+                            <div className="relative shrink-0 rounded-lg overflow-hidden border border-[#E6E8EF] shadow-sm w-full sm:w-40">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={uploadedImage}
                                 alt="Uploaded screenshot"
-                                className="w-40 h-28 object-cover"
+                                className="w-full sm:w-40 h-40 sm:h-28 object-cover"
                               />
                             </div>
-                            <div className="flex-1 min-w-0 pt-1">
+                            <div className="flex-1 min-w-0 pt-1 w-full">
                               <div className="flex items-center gap-2 mb-1">
                                 <ImageIcon size={14} className="text-[#2E347E] shrink-0" />
                                 <p className="text-sm font-bold text-[#15171E] truncate">{uploadedFileName}</p>
@@ -1025,7 +1130,7 @@ const ScamShieldAnalyzer = () => {
                             </div>
                             <button
                               onClick={removeImage}
-                              className="shrink-0 w-8 h-8 rounded-lg bg-white border border-[#E6E8EF] flex items-center justify-center text-[#575C6B] hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all cursor-pointer"
+                              className="absolute top-3 right-3 sm:static shrink-0 w-8 h-8 rounded-lg bg-white border border-[#E6E8EF] flex items-center justify-center text-[#575C6B] hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all cursor-pointer"
                             >
                               <X size={14} />
                             </button>
@@ -1033,7 +1138,7 @@ const ScamShieldAnalyzer = () => {
                         </div>
 
                         {/* Screenshot Text Message (Editable to test variations) */}
-                        <div className="rounded-xl border border-[#E6E8EF] bg-white p-5 shadow-xs">
+                        <div className="rounded-xl border border-[#E6E8EF] bg-white p-4 sm:p-5 shadow-xs">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div className="flex items-center gap-2.5">
                               <div className="w-8 h-8 rounded-lg bg-[#F3F4FD] flex items-center justify-center text-[#2E347E] shrink-0">
@@ -1107,12 +1212,12 @@ const ScamShieldAnalyzer = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3 ml-auto">
+                      <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto sm:ml-auto justify-end">
                         {screenshotText.trim().length > 0 && (
                           <button
                             onClick={handleAnalyzeEditedText}
                             disabled={loading}
-                            className={`px-5 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer text-xs ${
+                            className={`flex-1 sm:flex-none justify-center px-4 sm:px-5 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer text-xs ${
                               isTextModified
                                 ? 'bg-[#2E347E] text-white hover:bg-[#262B64] ring-2 ring-[#2E347E]/20'
                                 : 'bg-[#F3F4FD] text-[#2E347E] hover:bg-[#E6E8EF]'
@@ -1135,7 +1240,7 @@ const ScamShieldAnalyzer = () => {
                         <button 
                           onClick={handleAnalyzeScreenshot}
                           disabled={loading || !uploadedImage}
-                          className="bg-[#2E347E] hover:bg-[#262B64] disabled:opacity-50 disabled:cursor-not-allowed text-white px-7 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer text-xs"
+                          className="flex-1 sm:flex-none justify-center bg-[#2E347E] hover:bg-[#262B64] disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 sm:px-7 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer text-xs"
                         >
                           {loading ? (
                             <>
@@ -1200,12 +1305,12 @@ const ScamShieldAnalyzer = () => {
                     </div>
 
                     {/* Share Action Buttons */}
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <a
                         href={`https://api.whatsapp.com/send?text=${encodeURIComponent(getWhatsAppShareText(result, analysisLang))}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                         title="Share warning alert to family/friends on WhatsApp"
                       >
                         <MessageCircle size={15} />
@@ -1215,16 +1320,16 @@ const ScamShieldAnalyzer = () => {
                       <button
                         type="button"
                         onClick={handleCopyShare}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#F8F9FC] text-[#2E347E] border border-[#E6E8EF] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#F8F9FC] text-[#2E347E] border border-[#E6E8EF] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                         title="Copy formatted alert summary"
                       >
                         {copiedShare ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-                        {copiedShare ? 'Copied to Clipboard!' : 'Copy Alert'}
+                        {copiedShare ? 'Copied!' : 'Copy Alert'}
                       </button>
 
                       <a
                         href="tel:1930"
-                        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] text-xs font-bold border border-[#FECDD3] transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] text-xs font-bold border border-[#FECDD3] transition-all"
                         title="Call National Cyber Crime Helpline 1930"
                       >
                         📞 1930 Helpline
@@ -1232,63 +1337,63 @@ const ScamShieldAnalyzer = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-8 mb-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-8">
                     {/* Status Card */}
-                    <section className={`col-span-2 ${styles.bg} rounded-3xl p-8 border ${styles.border} flex flex-col transition-all duration-300`}>
-                      <div className="flex items-start justify-between mb-8">
-                        <div className="flex items-center gap-4">
-                          <div className={`w-12 h-12 rounded-2xl ${styles.iconBg} flex items-center justify-center ${styles.text} shadow-sm`}>
+                    <section className={`lg:col-span-2 ${styles.bg} rounded-3xl p-5 sm:p-8 border ${styles.border} flex flex-col transition-all duration-300 min-w-0`}>
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 mb-6 sm:mb-8">
+                        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
+                          <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${styles.iconBg} flex items-center justify-center ${styles.text} shadow-sm shrink-0`}>
                             <VerdictIcon size={24} />
                           </div>
                           <div>
-                            <h3 className={`text-3xl font-bold ${styles.text}`}>{titleText}</h3>
-                            <p className={`${styles.text}/80 text-sm mt-0.5`}>{result.recommendation}</p>
+                            <h3 className={`text-2xl sm:text-3xl font-bold ${styles.text} leading-tight`}>{titleText}</h3>
+                            <p className={`${styles.text}/80 text-xs sm:text-sm mt-1`}>{result.recommendation}</p>
                           </div>
                         </div>
-                        <div className="text-right">
+                        <div className="sm:text-right shrink-0">
                           <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
                             {analysisLang === 'hi' ? 'जोखिम स्कोर (Risk)' : 'Risk Score'}
                           </p>
-                          <div className="flex items-baseline gap-1">
-                            <span className={`text-4xl font-black ${styles.text}`}>{result.riskScore}</span>
+                          <div className="flex items-baseline gap-1 sm:justify-end">
+                            <span className={`text-3xl sm:text-4xl font-black ${styles.text}`}>{result.riskScore}</span>
                             <span className={`${styles.text}/60 font-bold`}>/100</span>
                           </div>
-                          <div className={`w-32 h-2 ${styles.text}/10 rounded-full mt-2 overflow-hidden`}>
+                          <div className={`w-full sm:w-32 h-2 ${styles.text}/10 rounded-full mt-2 overflow-hidden`}>
                             <div className={`h-full ${styles.barBg} rounded-full transition-all duration-500`} style={{ width: `${result.riskScore}%` }} />
                           </div>
                         </div>
                       </div>
 
-                      <p className={`text-lg leading-relaxed ${styles.text} mb-8 font-medium`}>
+                      <p className={`text-base sm:text-lg leading-relaxed ${styles.text} mb-6 sm:mb-8 font-medium`}>
                         {result.reasoning}
                       </p>
 
-                      <div className={`grid grid-cols-2 pt-6 border-t ${styles.text}/10 mt-auto`}>
+                      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 sm:pt-6 border-t ${styles.text}/10 mt-auto`}>
                         <div>
                           <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
                             {analysisLang === 'hi' ? 'धोखाधड़ी श्रेणी (Category)' : 'Scam Category'}
                           </p>
-                          <p className={`font-bold ${styles.text}`}>{result.category}</p>
+                          <p className={`font-bold text-sm sm:text-base ${styles.text}`}>{result.category}</p>
                         </div>
                         <div>
                           <p className={`text-xs font-bold uppercase tracking-widest ${styles.text}/60 mb-1`}>
                             {analysisLang === 'hi' ? 'सटीकता (Confidence)' : 'Confidence'}
                           </p>
-                          <p className={`font-bold ${styles.text}`}>{result.confidence}</p>
+                          <p className={`font-bold text-sm sm:text-base ${styles.text}`}>{result.confidence}</p>
                         </div>
                       </div>
                     </section>
 
                     {/* Evidence Card */}
-                    <section className="bg-white rounded-3xl p-8 border border-[#E6E8EF] shadow-sm flex flex-col justify-between">
+                    <section className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-sm flex flex-col justify-between min-w-0">
                       <div>
-                        <h3 className="text-2xl font-bold mb-2 text-[#15171E]">Evidence</h3>
-                        <p className="text-sm text-[#575C6B] mb-8">Key indicators detected in message</p>
+                        <h3 className="text-xl sm:text-2xl font-bold mb-1.5 sm:mb-2 text-[#15171E]">Evidence</h3>
+                        <p className="text-xs sm:text-sm text-[#575C6B] mb-5 sm:mb-8">Key indicators detected in message</p>
                         
-                        <ul className="space-y-4">
+                        <ul className="space-y-3.5 sm:space-y-4">
                           {result.redFlags.map((flag, idx) => (
-                            <li key={idx} className="flex items-center gap-3 text-sm font-medium text-[#15171E]">
-                              <div className={`w-7 h-7 rounded-full ${styles.bg} flex items-center justify-center ${styles.text} shrink-0`}>
+                            <li key={idx} className="flex items-start gap-3 text-sm font-medium text-[#15171E]">
+                              <div className={`w-7 h-7 rounded-full ${styles.bg} flex items-center justify-center ${styles.text} shrink-0 mt-0.5`}>
                                 <Zap size={14} />
                               </div>
                               <span>{flag}</span>
@@ -1300,24 +1405,24 @@ const ScamShieldAnalyzer = () => {
                   </div>
 
                   {/* Highlighted Content */}
-                  <section className="bg-white rounded-3xl border border-[#E6E8EF] shadow-sm p-8 mb-8">
-                    <div className="flex items-center gap-3 mb-6 text-[#2E347E]">
-                      <ShieldAlert size={20} />
-                      <h3 className="text-xl font-bold">Analyzed Content</h3>
+                  <section className="bg-white rounded-3xl border border-[#E6E8EF] shadow-sm p-5 sm:p-8 mb-8">
+                    <div className="flex items-center gap-3 mb-4 sm:mb-6 text-[#2E347E]">
+                      <ShieldAlert size={20} className="shrink-0" />
+                      <h3 className="text-lg sm:text-xl font-bold">Analyzed Content</h3>
                     </div>
 
-                    <div className="p-6 rounded-2xl bg-[#F8F9FC] border border-[#E6E8EF] leading-relaxed font-mono text-sm text-[#15171E] break-words whitespace-pre-wrap">
+                    <div className="p-4 sm:p-6 rounded-2xl bg-[#F8F9FC] border border-[#E6E8EF] leading-relaxed font-mono text-xs sm:text-sm text-[#15171E] [overflow-wrap:anywhere] whitespace-pre-wrap">
                       {result.analyzedText}
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-xs text-[#575C6B]">
-                      <div className="w-3 h-3 rounded bg-[#FDF7EC] border border-[#9C6511]/20" />
+                      <div className="w-3 h-3 rounded bg-[#FDF7EC] border border-[#9C6511]/20 shrink-0" />
                       Analyzed for threat markers, URL reputations, and phishing heuristics.
                     </div>
                   </section>
 
                   {/* Scan History Section */}
                   {scanHistory.length > 0 && (
-                    <section className="bg-white rounded-3xl border border-[#E6E8EF] shadow-sm p-8 mb-8">
+                    <section className="bg-white rounded-3xl border border-[#E6E8EF] shadow-sm p-5 sm:p-8 mb-8">
                       <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-3 text-[#2E347E]">
                           <History size={20} />
@@ -1411,6 +1516,37 @@ const ScamShieldAnalyzer = () => {
         )}
 
       </main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E8EF] px-1.5 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        {navItems.map((item) => {
+          const isActive = currentNav === item.id;
+          const shortLabel =
+            item.id === 'dashboard'
+              ? 'Home'
+              : item.id === 'analyze'
+                ? 'Analyze'
+                : item.id === 'document-qa'
+                  ? 'Q&A'
+                  : item.id === 'vault'
+                    ? 'Vault'
+                    : 'Advisor';
+          return (
+            <button
+              key={item.id}
+              onClick={() => setCurrentNav(item.id)}
+              className={`flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all cursor-pointer ${
+                isActive ? 'text-[#2E347E] bg-[#F3F4FD]' : 'text-[#575C6B]'
+              }`}
+            >
+              <item.icon size={18} className={isActive ? 'text-[#2E347E]' : 'text-[#575C6B]'} />
+              <span className={`text-[10px] mt-0.5 leading-tight ${isActive ? 'font-bold' : 'font-medium'}`}>
+                {shortLabel}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* MCP Integration Modal */}
       <McpIntegrationModal 

@@ -70,21 +70,24 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#E6E8EF] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E6E8EF] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 sm:px-8 pt-7 pb-5 border-b border-[#E6E8EF] bg-gradient-to-r from-white via-[#FAFBFD] to-[#F3F4FD]">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#2E347E] text-white flex items-center justify-center shadow-sm">
-              <Bot size={24} />
+        <div className="flex items-start sm:items-center justify-between gap-3 px-5 sm:px-8 pt-6 pb-4 sm:pt-7 sm:pb-5 border-b border-[#E6E8EF] bg-gradient-to-r from-white via-[#FAFBFD] to-[#F3F4FD]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#2E347E] text-white flex items-center justify-center shadow-sm shrink-0">
+              <Bot size={22} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-xl font-bold text-[#15171E] tracking-tight">Add to AI Client (MCP)</h3>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base sm:text-xl font-bold text-[#15171E] tracking-tight">Add to AI Client (MCP)</h3>
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2] shrink-0">
                   Live Ready
                 </span>
               </div>
@@ -95,7 +98,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-[#F3F4FD] text-[#575C6B] hover:text-[#15171E] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full hover:bg-[#F3F4FD] text-[#575C6B] hover:text-[#15171E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close modal"
           >
             <X size={20} />
@@ -103,10 +106,10 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
         </div>
 
         {/* Client Selection Tabs */}
-        <div className="flex items-center gap-2 px-6 sm:px-8 pt-4 pb-2 border-b border-[#F0F2F6] bg-[#FAFAFC]">
+        <div className="flex items-center gap-2 px-5 sm:px-8 pt-3.5 pb-2.5 border-b border-[#F0F2F6] bg-[#FAFAFC] overflow-x-auto whitespace-nowrap">
           <button
             onClick={() => setActiveClient('cursor')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'cursor'
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeClient === 'cursor'
               ? 'bg-[#2E347E] text-white shadow-xs'
               : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
               }`}
@@ -116,7 +119,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
           </button>
           <button
             onClick={() => setActiveClient('claude')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'claude'
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeClient === 'claude'
               ? 'bg-[#2E347E] text-white shadow-xs'
               : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
               }`}
@@ -126,7 +129,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
           </button>
           <button
             onClick={() => setActiveClient('sse')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeClient === 'sse'
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${activeClient === 'sse'
               ? 'bg-[#2E347E] text-white shadow-xs'
               : 'text-[#575C6B] hover:text-[#15171E] hover:bg-white'
               }`}
@@ -137,10 +140,10 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
         </div>
 
         {/* Content Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-[#15171E]">
+        <div className="p-5 sm:p-8 overflow-y-auto space-y-5 sm:space-y-6 text-[#15171E]">
 
           {/* Instructions Step-by-Step */}
-          <div className="bg-[#F8F9FC] border border-[#E6E8EF] rounded-2xl p-4.5 space-y-2.5">
+          <div className="bg-[#F8F9FC] border border-[#E6E8EF] rounded-2xl p-4 sm:p-4.5 space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#2E347E] flex items-center gap-1.5">
               <Info size={14} />
               Setup Instructions
@@ -162,7 +165,7 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
               <ol className="text-xs text-[#575C6B] space-y-1.5 list-decimal list-inside pl-1 leading-relaxed">
                 <li>
                   Open your Claude Desktop config file:
-                  <div className="mt-1 pl-4 font-mono text-[11px] text-[#2E347E] bg-white p-2 rounded-lg border border-[#E0E2EC]">
+                  <div className="mt-1 font-mono text-[11px] text-[#2E347E] bg-white p-2 rounded-lg border border-[#E0E2EC] [overflow-wrap:anywhere]">
                     ~/Library/Application Support/Claude/claude_desktop_config.json
                   </div>
                 </li>
@@ -174,10 +177,10 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
             {activeClient === 'sse' && (
               <ol className="text-xs text-[#575C6B] space-y-1.5 list-decimal list-inside pl-1 leading-relaxed">
                 <li>Run the server in SSE mode via command line:</li>
-                <div className="font-mono text-[11px] text-[#2E347E] bg-white p-2 rounded-lg border border-[#E0E2EC]">
+                <div className="font-mono text-[11px] text-[#2E347E] bg-white p-2 rounded-lg border border-[#E0E2EC] [overflow-wrap:anywhere]">
                   {sseConfig.command}
                 </div>
-                <li>
+                <li className="[overflow-wrap:anywhere]">
                   Connect your client or MCP Inspector to endpoint: <span className="font-mono text-[#2E347E] font-semibold">{sseConfig.endpoint}</span>
                 </li>
               </ol>
@@ -256,13 +259,13 @@ export const McpIntegrationModal: React.FC<McpIntegrationModalProps> = ({ isOpen
         </div>
 
         {/* Footer */}
-        <div className="px-6 sm:px-8 py-4 border-t border-[#E6E8EF] bg-[#F8F9FC] flex items-center justify-between">
+        <div className="px-5 sm:px-8 py-4 border-t border-[#E6E8EF] bg-[#F8F9FC] flex flex-wrap items-center justify-between gap-3">
           <span className="text-[11px] text-[#575C6B]">
             Model Context Protocol v1.0 • Works offline with local database
           </span>
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-[#575C6B] hover:text-[#15171E] hover:bg-[#E6E8EF] transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-bold text-[#575C6B] hover:text-[#15171E] hover:bg-[#E6E8EF] transition-colors cursor-pointer ml-auto"
           >
             Close
           </button>
