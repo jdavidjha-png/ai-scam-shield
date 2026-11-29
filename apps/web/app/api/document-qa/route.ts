@@ -13,23 +13,29 @@ export async function POST(req: Request) {
 
     // 1. Try calling the Python FastAPI RAG backend
     try {
-      const backendBase = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
+      const backendBase = (process.env.FASTAPI_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
       const fastApiResponse = await fetch(`${backendBase}/document-qa`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: question.trim(), limit }),
+        signal: AbortSignal.timeout(6500),
       });
 
       if (fastApiResponse.ok) {
         const data = await fastApiResponse.json();
-        return NextResponse.json(data);
+        if (data?.success && data?.answer) {
+          return NextResponse.json(data);
+        }
       }
     } catch {
-      console.log('FastAPI RAG backend not reachable at port 8000, attempting Groq fallback...');
+      console.log('FastAPI RAG backend unreachable or cold-starting, falling back to Groq direct...');
     }
 
     // 2. Groq Direct Fallback
     const groqKey = process.env.GROQ_API_KEY || '';
+    if (!groqKey) {
+      throw new Error('GROQ_API_KEY is not configured.');
+    }
 
     const systemPrompt = `You are AI Scam Shield, a helpful scam-safety and cybersecurity assistant.
 Answer the user's question clearly, practically, and accurately with actionable advice, warning signs, and prevention steps.

@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     }
 
     // Extract base64 data and mime type from data URL
-    const matches = image.match(/^data:(image\/\w+);base64,(.+)$/);
+    const matches = image.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (!matches) {
       return NextResponse.json(
         { success: false, error: 'Invalid image format.' },
@@ -24,6 +24,9 @@ export async function POST(req: Request) {
     const base64Data = matches[2];
 
     const groqKey = process.env.GROQ_API_KEY || '';
+    if (!groqKey) {
+      throw new Error('GROQ_API_KEY is not configured.');
+    }
 
     // Direct single-pass vision analysis: vision model inspects screenshot directly
     const prompt = `You are a scam detection expert. Analyze the provided screenshot of a message, notification, email, chat, or website and determine if it's a scam or legitimate.
@@ -47,7 +50,7 @@ Be concise but thorough.`;
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'qwen/qwen3.6-27b',
+        model: 'qwen/qwen3.8-27b',
         messages: [
           {
             role: 'user',
@@ -71,8 +74,9 @@ Be concise but thorough.`;
       const visionData = await visionRes.json();
       const analysisText = visionData.choices?.[0]?.message?.content || '';
 
-      // Extract the transcribed text cleanly
-      const extractedMatch = analysisText.match(/(?:Extracted Text|Visible Content|Transcribed Text|Visible Text):\s*\[?([\s\S]*?)(?:\]\s*$|\n\s*(?:Note|Summary|Disclaimer):|$)/i);
+      // Extract the transcribed text cleanly (strip bold markdown around headers if present)
+      const normalized = analysisText.replace(/\*\*/g, '');
+      const extractedMatch = normalized.match(/(?:Extracted Text|Visible Content|Transcribed Text|Visible Text):\s*\[?([\s\S]*?)(?:\]\s*$|\n\s*(?:Note|Summary|Disclaimer):|$)/i);
       let extractedText = '';
       if (extractedMatch && extractedMatch[1].trim().length > 0) {
         extractedText = extractedMatch[1].replace(/\]\s*$/, '').trim();

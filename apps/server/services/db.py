@@ -9,14 +9,25 @@ _conn = None
 
 
 def get_db_connection():
-    """Returns a reusable PostgreSQL connection with pgvector registered."""
+    """Returns a live, reusable PostgreSQL connection with pgvector registered."""
     global _conn
+
+    # Verify cached connection is actually alive (handles Supabase idle SSL disconnects)
+    if _conn is not None and not _conn.closed:
+        try:
+            _conn.execute("SELECT 1")
+            return _conn
+        except Exception:
+            try:
+                _conn.close()
+            except Exception:
+                pass
+            _conn = None
 
     database_url = os.getenv("DATABASE_URL")
     if database_url:
-        if _conn is None or _conn.closed:
-            _conn = psycopg.connect(database_url)
-            register_vector(_conn)
+        _conn = psycopg.connect(database_url)
+        register_vector(_conn)
         return _conn
 
     host = os.getenv("DB_HOST", "localhost")
@@ -34,14 +45,13 @@ def get_db_connection():
     if password:
         conn_kwargs["password"] = password
 
-    if _conn is None or _conn.closed:
-        try:
-            _conn = psycopg.connect(**conn_kwargs)
-        except Exception:
-            # Fallback to local Unix domain socket on macOS
-            fallback_kwargs = dict(conn_kwargs)
-            fallback_kwargs["host"] = "/tmp"
-            _conn = psycopg.connect(**fallback_kwargs)
-        register_vector(_conn)
+    try:
+        _conn = psycopg.connect(**conn_kwargs)
+    except Exception:
+        # Fallback to local Unix domain socket on macOS
+        fallback_kwargs = dict(conn_kwargs)
+        fallback_kwargs["host"] = "/tmp"
+        _conn = psycopg.connect(**fallback_kwargs)
+    register_vector(_conn)
 
     return _conn

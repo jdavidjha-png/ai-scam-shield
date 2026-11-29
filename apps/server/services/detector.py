@@ -111,7 +111,7 @@ def search_knowledge(question: str, limit: int = 3) -> List[Tuple[Any, ...]]:
 
 
 def generate_answer(question: str) -> str:
-    """Analyzes a suspicious message and returns scam-safety advice."""
+    """Analyzes a suspicious message using RAG knowledge + URL heuristics in structured format."""
     results = search_knowledge(question)
     url_findings = extract_and_analyze_urls(question)
 
@@ -137,19 +137,18 @@ def generate_answer(question: str) -> str:
         messages=[
             {
                 "role": "system",
-                "content": """You are AI Scam Shield, a helpful scam-safety assistant.
+                "content": """You are AI Scam Shield, a scam-detection expert.
+Use the retrieved knowledge and URL analysis to evaluate the user's message. Do not invent facts.
 
-Use the provided knowledge to analyze the user's message.
-
-Do not invent facts.
-
-Clearly explain:
-1. Whether the message looks like a scam.
-2. Why it looks suspicious.
-3. What the user should safely do next.
-
-Keep the answer clear and practical.
-"""
+Respond ONLY in this exact plain-text structured format (no markdown bold on labels):
+1. Verdict: [SCAM or SUSPICIOUS or LEGITIMATE]
+2. Confidence: [percentage like 94%]
+3. Reasoning: [2-3 clear sentences explaining why the message is dangerous or safe]
+4. Red Flags:
+- [warning sign 1]
+- [warning sign 2]
+- [warning sign 3]
+5. Recommendation: [concrete safe next step for the user]"""
             },
             {
                 "role": "user",
@@ -161,7 +160,7 @@ User message:
 
 {question}
 
-Analyze this message and give a clear scam-safety answer."""
+Provide the structured scam analysis now."""
             }
         ],
         temperature=0.2
