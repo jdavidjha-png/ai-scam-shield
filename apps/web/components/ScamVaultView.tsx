@@ -94,26 +94,26 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 mb-1.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shadow-2xs shrink-0">
               <Lock size={20} />
             </div>
-            <h2 className="text-3xl font-extrabold text-[#2E347E] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2E347E] tracking-tight">
               Scam Vault & Threat Intel
             </h2>
           </div>
-          <p className="text-sm text-[#575C6B]">
+          <p className="text-xs sm:text-sm text-[#575C6B]">
             Verified archive of active scam scripts, fraud modalities, and defense playbooks.
           </p>
         </div>
 
-        <div className="text-xs font-semibold text-[#575C6B] bg-white border border-[#E6E8EF] px-3.5 py-2 rounded-xl shadow-2xs">
+        <div className="text-xs font-semibold text-[#575C6B] bg-white border border-[#E6E8EF] px-3.5 py-2 rounded-xl shadow-2xs self-start md:self-auto">
           Showing <span className="text-[#2E347E] font-bold">{filteredItems.length}</span> documented threats
         </div>
       </div>
 
       {/* Search & Category Filter */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-3">
+        <div className="relative w-full">
           <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E92A0]" />
           <input
             type="text"
@@ -125,12 +125,12 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`text-xs font-bold px-3 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-bold px-3 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedCategory === cat
                   ? 'bg-[#2E347E] text-white shadow-xs'
                   : 'bg-white hover:bg-[#F3F4FD] text-[#575C6B] border border-[#E6E8EF]'
@@ -143,14 +143,14 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
       </div>
 
       {/* Grid of Vault Entries */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E6E8EF] shadow-xs flex flex-col justify-between hover:border-[#2E347E]/30 transition-all duration-200 group"
+            className="bg-white rounded-3xl p-5 sm:p-7 border border-[#E6E8EF] shadow-xs flex flex-col justify-between hover:border-[#2E347E]/30 transition-all duration-200 group min-w-0"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FBEEEF] text-[#8B181C] border border-[#F5D0D2] uppercase tracking-wider">
                   {item.severity}
                 </span>
@@ -159,7 +159,7 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
                 </span>
               </div>
 
-              <h3 className="text-lg font-bold text-[#15171E] group-hover:text-[#2E347E] transition-colors mb-2">
+              <h3 className="text-base sm:text-lg font-bold text-[#15171E] group-hover:text-[#2E347E] transition-colors mb-2">
                 {item.title}
               </h3>
 
@@ -168,7 +168,7 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
                 <p className="text-[10px] font-bold text-[#8E92A0] uppercase tracking-wider mb-1">
                   Sample Message / Script:
                 </p>
-                <p className="font-mono text-xs text-[#15171E] leading-relaxed break-words">
+                <p className="font-mono text-xs text-[#15171E] leading-relaxed [overflow-wrap:anywhere]">
                   &ldquo;{item.sampleText}&rdquo;
                 </p>
               </div>
@@ -180,8 +180,8 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
                 </p>
                 <ul className="space-y-1.5 text-xs text-[#15171E]">
                   {item.tactics.map((tac, idx) => (
-                    <li key={idx} className="flex items-center gap-2">
-                      <Zap size={13} className="text-[#8B181C] shrink-0" />
+                    <li key={idx} className="flex items-start gap-2">
+                      <Zap size={13} className="text-[#8B181C] shrink-0 mt-0.5" />
                       <span>{tac}</span>
                     </li>
                   ))}
@@ -194,11 +194,11 @@ export const ScamVaultView: React.FC<ScamVaultViewProps> = ({ onAnalyzeSample })
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E6E8EF] flex items-center justify-between">
+            <div className="pt-4 border-t border-[#E6E8EF] flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#575C6B]">{item.category}</span>
               <button
                 onClick={() => onAnalyzeSample(item.sampleText)}
-                className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#2E347E] hover:bg-[#23296B] text-white flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95"
+                className="text-xs font-bold px-3.5 py-2 rounded-xl bg-[#2E347E] hover:bg-[#23296B] text-white flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95"
               >
                 <span>Test in Analyzer</span>
                 <ArrowRight size={13} />

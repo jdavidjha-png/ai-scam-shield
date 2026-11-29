@@ -129,16 +129,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 1. Header & Live Protection Status */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <h2 className="text-3xl font-extrabold text-[#2E347E] tracking-tight">
+          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2E347E] tracking-tight">
               Security Command Center
             </h2>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2] flex items-center gap-1.5">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF7EE] text-[#1E7E34] border border-[#CDECD2] flex items-center gap-1.5 shrink-0">
               <span className="w-2 h-2 rounded-full bg-[#1E7E34] animate-pulse"></span>
               Live Protection Active
             </span>
           </div>
-          <p className="text-sm text-[#575C6B]">
+          <p className="text-xs sm:text-sm text-[#575C6B]">
             Real-time AI threat monitoring, RAG knowledge retrieval, and active scam prevention.
           </p>
         </div>
@@ -273,18 +273,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
 
           {/* Input Form */}
-          <form onSubmit={handleQuickSubmit} className="relative mb-4">
+          <form onSubmit={handleQuickSubmit} className="flex flex-col sm:block sm:relative gap-2.5 mb-4">
             <input
               type="text"
               value={quickInput}
               onChange={(e) => setQuickInput(e.target.value)}
               placeholder="Paste suspicious SMS, Telegram job invite, WhatsApp text, or banking alert..."
-              className="w-full bg-white text-[#15171E] placeholder:text-[#8E92A0] text-sm sm:text-base font-medium rounded-2xl py-4 pl-5 pr-32 shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-300/40"
+              className="w-full bg-white text-[#15171E] placeholder:text-[#8E92A0] text-sm sm:text-base font-medium rounded-2xl py-3.5 sm:py-4 pl-4 sm:pl-5 pr-4 sm:pr-32 shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-300/40"
             />
             <button
               type="submit"
               disabled={!quickInput.trim()}
-              className="absolute right-2 top-2 bottom-2 bg-[#2E347E] hover:bg-[#1E2356] disabled:opacity-50 text-white font-bold text-xs sm:text-sm px-5 rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs active:scale-95"
+              className="w-full sm:w-auto sm:absolute sm:right-2 sm:top-2 sm:bottom-2 bg-[#2E347E] hover:bg-[#1E2356] disabled:opacity-50 text-white font-bold text-sm px-5 py-3 sm:py-0 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-95"
             >
               <Zap size={15} />
               <span>Analyze</span>
@@ -315,21 +315,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-8 space-y-8">
 
           {/* Trending Threat Radar */}
-          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E8EF] shadow-xs">
-            <div className="flex items-center justify-between mb-6">
+          <section className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#FBEEEF] text-[#8B181C] flex items-center justify-center shadow-2xs">
+                <div className="w-10 h-10 rounded-2xl bg-[#FBEEEF] text-[#8B181C] flex items-center justify-center shadow-2xs shrink-0">
                   <AlertTriangle size={20} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-[#15171E]">Trending Scam Radar</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#15171E]">Trending Scam Radar</h3>
                   <p className="text-xs text-[#575C6B]">Active high-loss fraud tactics detected across India & Asia</p>
                 </div>
               </div>
 
               <button
                 onClick={() => onNavigate('vault')}
-                className="text-xs font-bold text-[#2E347E] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[#2E347E] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
               >
                 View Scam Vault <ArrowRight size={14} />
               </button>
@@ -339,10 +339,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {trendingScams.map((scam) => (
                 <div
                   key={scam.id}
-                  className="rounded-2xl border border-[#E6E8EF] hover:border-[#2E347E]/30 p-5 bg-[#FAFBFD] hover:bg-white transition-all duration-200 flex flex-col justify-between group shadow-2xs"
+                  className="rounded-2xl border border-[#E6E8EF] hover:border-[#2E347E]/30 p-4 sm:p-5 bg-[#FAFBFD] hover:bg-white transition-all duration-200 flex flex-col justify-between group shadow-2xs min-w-0"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border uppercase tracking-wider ${scam.badgeColor}`}>
                         {scam.severity}
                       </span>
@@ -360,7 +360,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#E6E8EF] flex items-center justify-between">
+                  <div className="pt-3 border-t border-[#E6E8EF] flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-[#8E92A0]">
                       {scam.category}
                     </span>
@@ -378,21 +378,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </section>
 
           {/* Recent Scans Feed */}
-          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E8EF] shadow-xs">
-            <div className="flex items-center justify-between mb-6">
+          <section className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EF] shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shadow-2xs">
+                <div className="w-10 h-10 rounded-2xl bg-[#F3F4FD] text-[#2E347E] flex items-center justify-center shadow-2xs shrink-0">
                   <History size={20} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-[#15171E]">Recent Threat Scans</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#15171E]">Recent Threat Scans</h3>
                   <p className="text-xs text-[#575C6B]">History of analyzed messages and risk verdicts</p>
                 </div>
               </div>
 
               <button
                 onClick={() => onNavigate('analyze')}
-                className="text-xs font-bold text-[#2E347E] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[#2E347E] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
               >
                 Open Full Analyzer <ArrowRight size={14} />
               </button>
@@ -410,9 +410,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         onSelectResult(item);
                         onNavigate('analyze');
                       }}
-                      className="py-4 flex items-center justify-between hover:bg-[#F8F9FC] px-3 -mx-3 rounded-xl transition-colors cursor-pointer group"
+                      className="py-4 flex items-center justify-between gap-3 hover:bg-[#F8F9FC] px-3 -mx-3 rounded-xl transition-colors cursor-pointer group"
                     >
-                      <div className="flex items-center gap-3.5 mr-4 overflow-hidden">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <span
                           className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider shrink-0 ${isScam
                             ? 'bg-[#FBEEEF] text-[#8B181C]'
@@ -423,18 +423,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         >
                           {item.verdict}
                         </span>
-                        <div>
-                          <p className="text-xs sm:text-sm font-semibold text-[#15171E] group-hover:text-[#2E347E] transition-colors truncate max-w-md">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs sm:text-sm font-semibold text-[#15171E] group-hover:text-[#2E347E] transition-colors truncate">
                             {item.analyzedText}
                           </p>
-                          <p className="text-[11px] text-[#575C6B] mt-0.5">
+                          <p className="text-[11px] text-[#575C6B] mt-0.5 truncate">
                             {item.category} • Risk Score: {item.riskScore}/100
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-[11px] text-[#575C6B]">
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] text-[#575C6B] hidden sm:inline">
                           {item.timestamp || 'Just now'}
                         </span>
                         <ArrowRight size={14} className="text-[#8E92A0] group-hover:text-[#2E347E] group-hover:translate-x-0.5 transition-all" />

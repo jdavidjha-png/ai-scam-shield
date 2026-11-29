@@ -82,21 +82,21 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({ onAskQuestion }) => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 mb-1.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#FAF0DC] text-[#9C6511] flex items-center justify-center shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#FAF0DC] text-[#9C6511] flex items-center justify-center shadow-2xs shrink-0">
               <Lightbulb size={20} />
             </div>
-            <h2 className="text-3xl font-extrabold text-[#2E347E] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2E347E] tracking-tight">
               AI Security Advisor
             </h2>
           </div>
-          <p className="text-sm text-[#575C6B]">
+          <p className="text-xs sm:text-sm text-[#575C6B]">
             Interactive cybersecurity guidelines, defensive playbooks, and personal safety checkups.
           </p>
         </div>
 
         <button
           onClick={() => onAskQuestion("What are the most essential rules to protect against cyber scams?")}
-          className="px-4 py-2 bg-[#2E347E] hover:bg-[#23296B] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer self-start"
+          className="px-4 py-2.5 bg-[#2E347E] hover:bg-[#23296B] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer self-start w-full sm:w-auto"
         >
           <BookOpen size={14} />
           <span>Ask Advisor in Q&A</span>
